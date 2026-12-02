@@ -1,0 +1,2485 @@
+openapi: 3.0.0
+info:
+  title: Skyward API v1 (read only)
+  version: '1'
+  description: Skyward SIS API v1, converted from the Swagger 2.0 file Skyward publishes (esdemo1.skyward.com). Read operations
+    only. Server is the ISCorp hosted Uplift instance. The token URL is not confirmed; see skyward-notes.md.
+servers:
+- url: https://skyward.iscorp.com/APIupliftacamiSTU
+  description: ISCorp hosted, Uplift
+security:
+- oauth2: []
+paths:
+  /v1/schools/{schoolId}/absencereasons:
+    get:
+      tags:
+      - AbsenceReasons_v1
+      summary: Get Absence Reasons
+      description: Absence Reasons are user defined codes that can optionally be used to provide more detail in an Attendance
+        record. They are specific to a School and School Year.
+      operationId: AbsenceReasons_v1_GetAbsenceReasons
+      parameters:
+      - name: schoolId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: schoolYear
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+      - name: absenceReasonCode
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: paging.limit
+        in: query
+        description: The number of items per page
+        required: false
+        schema:
+          type: integer
+          maximum: 10000
+          minimum: 1
+          format: int32
+      - name: paging.cursor
+        in: query
+        description: The cursor to the next page
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AbsenceReason'
+  /v1/schools/{schoolId}/absencetypes:
+    get:
+      tags:
+      - AbsenceTypes_v1
+      summary: Get Absence Types
+      description: Absence Types are user defined codes that are required for Attendance records. They are specific to a School
+        and School Year.
+      operationId: AbsenceTypes_v1_GetAbsenceTypes
+      parameters:
+      - name: schoolId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: schoolYear
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+      - name: absenceTypeCode
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: paging.limit
+        in: query
+        description: The number of items per page
+        required: false
+        schema:
+          type: integer
+          maximum: 10000
+          minimum: 1
+          format: int32
+      - name: paging.cursor
+        in: query
+        description: The cursor to the next page
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AbsenceType'
+  /v1/sections/{sectionId}/assignments:
+    get:
+      tags:
+      - Assignments_v1
+      summary: Get Gradebook Assignments for a Class Section
+      description: Assignments are Section specific and are the basis for calculating student grades. Each assignment is linked
+        to a GradingCategory by GradingCategoryCode.
+      operationId: Assignments_v1_GetAssignments
+      parameters:
+      - name: sectionId
+        in: path
+        description: Section Unique Id
+        required: true
+        schema:
+          type: string
+      - name: paging.limit
+        in: query
+        description: The number of items per page
+        required: false
+        schema:
+          type: integer
+          maximum: 10000
+          minimum: 1
+          format: int32
+      - name: paging.cursor
+        in: query
+        description: The cursor to the next page
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Assignment'
+  /v1/assignments/{assignmentId}:
+    get:
+      tags:
+      - Assignments_v1
+      summary: Get a Single Gradebook Assignment
+      description: Assignments are Section specific and are the basis for calculating student grades. Each assignment is linked
+        to a GradingCategory by GradingCategoryCode.
+      operationId: Assignments_v1_GetAssignment
+      parameters:
+      - name: assignmentId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Assignment'
+  /v1/assignments/{assignmentId}/assignmentscores:
+    get:
+      tags:
+      - AssignmentScores_v1
+      summary: Get Student Score for an Assignment
+      description: AssignmentScores are the scores earned by students on their gradebook Assignments.
+      operationId: AssignmentScores_v1_GetAssignmentScore
+      parameters:
+      - name: assignmentId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: studentNameId
+        in: query
+        required: true
+        schema:
+          type: integer
+          format: int32
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssignmentScore'
+  /v1/schools/{schoolId}/courses:
+    get:
+      tags:
+      - Courses_v1
+      summary: Get All Courses
+      description: "Courses are specific to a School and School Year. Each Course can have any number of Sections with different\
+        \ teachers and students.<br />\r\nSubjectCode and DepartmentCode can link the Course to user defined Subjects and\
+        \ Departments, each of which can be referenced in their own endpoints.<br />\r\nIf the schoolYear filter is left blank,\
+        \ only courses for the school's current school year will be returned."
+      operationId: Courses_v1_GetCourses
+      parameters:
+      - name: schoolId
+        in: path
+        description: Course's School
+        required: true
+        schema:
+          type: string
+      - name: schoolYear
+        in: query
+        description: Course's Year
+        required: false
+        schema:
+          type: integer
+          format: int32
+      - name: courseKey
+        in: query
+        description: Course's Key Code
+        required: false
+        schema:
+          type: string
+      - name: paging.limit
+        in: query
+        description: The number of items per page
+        required: false
+        schema:
+          type: integer
+          maximum: 10000
+          minimum: 1
+          format: int32
+      - name: paging.cursor
+        in: query
+        description: The cursor to the next page
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Course'
+  /v1/courses/{courseId}:
+    get:
+      tags:
+      - Courses_v1
+      summary: Get Course by Unique ID
+      description: "Courses are specific to a School and School Year. Each Course can have any number of Sections with different\
+        \ teachers and students.<br />\r\nSubjectCode and DepartmentCode can link the Course to user defined Subjects and\
+        \ Departments, each of which can be referenced in their own endpoints."
+      operationId: Courses_v1_GetCourse
+      parameters:
+      - name: courseId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int32
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Course'
+  /v1/schools/{schoolId}/departments:
+    get:
+      tags:
+      - Departments_v1
+      summary: Get Departments
+      description: Departments are used to organize Courses and are linked by DepartmentCode.  Departments are specific to
+        the School and School Year.
+      operationId: Departments_v1_GetDepartments
+      parameters:
+      - name: schoolId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: schoolYear
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+      - name: departmentCode
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: paging.limit
+        in: query
+        description: The number of items per page
+        required: false
+        schema:
+          type: integer
+          maximum: 10000
+          minimum: 1
+          format: int32
+      - name: paging.cursor
+        in: query
+        description: The cursor to the next page
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Department'
+  /v1/district:
+    get:
+      tags:
+      - District_v1
+      summary: Get District Information
+      description: District Information
+      operationId: District_v1_GetDistricts
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/District'
+  /v1/districtschoolcount:
+    get:
+      tags:
+      - District_v1
+      summary: Get District School Count
+      operationId: District_v1_GetDistrictSchoolCount
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/APICount'
+  /v1/emergencycontacts/{studentNameId}:
+    get:
+      tags:
+      - EmergencyContacts_v1
+      summary: Get Emergency Contacts for a Student
+      description: Emergency Contacts are linked to Students by StudentNameId. They can also be guardians but they don't have
+        to be.
+      operationId: EmergencyContacts_v1_GetEmergencyContacts
+      parameters:
+      - name: studentNameId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int32
+      - name: contactNameId
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+      - name: paging.limit
+        in: query
+        description: The number of items per page
+        required: false
+        schema:
+          type: integer
+          maximum: 10000
+          minimum: 1
+          format: int32
+      - name: paging.cursor
+        in: query
+        description: The cursor to the next page
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/EmergencyContact'
+  /v1/staffmembers/{nameId}/enrollments:
+    get:
+      tags:
+      - Enrollments_v1
+      summary: Get Enrollments for a staff member
+      description: Returns a list of enrollments for a staff member.  If the schoolYear parameter is left blank, the school's
+        current school year is used.
+      operationId: Enrollments_v1_GetStaffMemberEnrollments
+      parameters:
+      - name: nameId
+        in: path
+        description: Unique Name Id
+        required: true
+        schema:
+          type: integer
+          format: int32
+      - name: schoolId
+        in: query
+        description: Course's School
+        required: false
+        schema:
+          type: string
+      - name: schoolYear
+        in: query
+        description: Course's Year
+        required: false
+        schema:
+          type: integer
+          format: int32
+      - name: paging.limit
+        in: query
+        description: The number of items per page
+        required: false
+        schema:
+          type: integer
+          maximum: 10000
+          minimum: 1
+          format: int32
+      - name: paging.cursor
+        in: query
+        description: The cursor to the next page
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Enrollment'
+  /v1/students/{nameId}/enrollments:
+    get:
+      tags:
+      - Enrollments_v1
+      summary: Get Enrollments for a student
+      description: Returns a list of enrollments for a student.  If the schoolYear parameter is left blank, the school's current
+        school year is used.
+      operationId: Enrollments_v1_GetStudentEnrollments
+      parameters:
+      - name: nameId
+        in: path
+        description: Unique Name Id
+        required: true
+        schema:
+          type: integer
+          format: int32
+      - name: schoolId
+        in: query
+        description: Course's School
+        required: false
+        schema:
+          type: string
+      - name: schoolYear
+        in: query
+        description: Course's Year
+        required: false
+        schema:
+          type: integer
+          format: int32
+      - name: paging.limit
+        in: query
+        description: The number of items per page
+        required: false
+        schema:
+          type: integer
+          maximum: 10000
+          minimum: 1
+          format: int32
+      - name: paging.cursor
+        in: query
+        description: The cursor to the next page
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Enrollment'
+  /v1/schools/{schoolId}/students/enrollments:
+    get:
+      tags:
+      - Enrollments_v1
+      summary: Get Student Enrollments for a School
+      description: Returns a list of enrollments for students.  If the schoolYear parameter is left blank, the school's current
+        school year is used.
+      operationId: Enrollments_v1_GetSchoolStudentEnrollments
+      parameters:
+      - name: schoolId
+        in: path
+        description: Unique School Id
+        required: true
+        schema:
+          type: string
+      - name: schoolYear
+        in: query
+        description: Course's Year
+        required: false
+        schema:
+          type: integer
+          format: int32
+      - name: paging.limit
+        in: query
+        description: The number of items per page
+        required: false
+        schema:
+          type: integer
+          maximum: 10000
+          minimum: 1
+          format: int32
+      - name: paging.cursor
+        in: query
+        description: The cursor to the next page
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Enrollment'
+  /v1/schools/{schoolId}/staffmembers/enrollments:
+    get:
+      tags:
+      - Enrollments_v1
+      summary: Get Staff Member Enrollments for a School
+      description: Returns a list of enrollments for staff members.  If the schoolYear parameter is left blank, the school's
+        current school year is used.
+      operationId: Enrollments_v1_GetSchoolStaffMemberEnrollments
+      parameters:
+      - name: schoolId
+        in: path
+        description: Unique School Id
+        required: true
+        schema:
+          type: string
+      - name: schoolYear
+        in: query
+        description: Course's Year
+        required: false
+        schema:
+          type: integer
+          format: int32
+      - name: paging.limit
+        in: query
+        description: The number of items per page
+        required: false
+        schema:
+          type: integer
+          maximum: 10000
+          minimum: 1
+          format: int32
+      - name: paging.cursor
+        in: query
+        description: The cursor to the next page
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Enrollment'
+  /v1/sections/{sectionId}/enrollments:
+    get:
+      tags:
+      - Enrollments_v1
+      summary: Get Enrollments for a Section
+      description: Enrollments are the list of students enrolled in a Section and the staff members who teach it.
+      operationId: Enrollments_v1_GetEnrollments
+      parameters:
+      - name: sectionId
+        in: path
+        description: Unique Section Id
+        required: true
+        schema:
+          type: string
+      - name: paging.limit
+        in: query
+        description: The number of items per page
+        required: false
+        schema:
+          type: integer
+          maximum: 10000
+          minimum: 1
+          format: int32
+      - name: paging.cursor
+        in: query
+        description: The cursor to the next page
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Enrollment'
+  /v1/enrollments/{enrollmentId}:
+    get:
+      tags:
+      - Enrollments_v1
+      summary: Get Enrollments by Unique ID
+      description: Enrollments are the list of students enrolled in a Section and the staff members who teach it.
+      operationId: Enrollments_v1_GetEnrollment
+      parameters:
+      - name: enrollmentId
+        in: path
+        description: Unique Enrollment Id
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Enrollment'
+  /v1/errors:
+    get:
+      tags:
+      - Errors_v1
+      summary: Get Errors
+      description: Lists the possible errors that can result from unsuccessful requests.
+      operationId: Errors_v1_GetErrorMessages
+      parameters:
+      - name: errorCode
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Error'
+  /v1/errors/{errorCode}:
+    get:
+      tags:
+      - Errors_v1
+      summary: Get Errors by Error Code
+      description: Lists the possible errors that can result from unsuccessful requests.
+      operationId: Errors_v1_GetErrorMessagesByCode
+      parameters:
+      - name: errorCode
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int32
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Error'
+  /v1/sections/{sectionId}/gradingcategories:
+    get:
+      tags:
+      - GradingCategories_v1
+      summary: Get Grading Categories for a Section
+      description: "Grading Categories are used to organize Assignments in the Section. They can also be weighted for term\
+        \ grade calculation.\r\nWeighting apply to the entire length of the class or it can be by Grading Period.<br />\r\n\
+        Each Grading Category is based on a GradingCategoryCode, which can be referenced in its own endpoint.\r\nThe description\
+        \ and color of each Grading Category comes from its GradingCategoryCode and cannot be modified on the Grading Category\
+        \ itself."
+      operationId: GradingCategories_v1_GetGradingCategories
+      parameters:
+      - name: sectionId
+        in: path
+        description: Section Unique Id
+        required: true
+        schema:
+          type: string
+      - name: paging.limit
+        in: query
+        description: The number of items per page
+        required: false
+        schema:
+          type: integer
+          maximum: 10000
+          minimum: 1
+          format: int32
+      - name: paging.cursor
+        in: query
+        description: The cursor to the next page
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/GradingCategory'
+  /v1/gradingcategories/{gradingCategoryId}:
+    get:
+      tags:
+      - GradingCategories_v1
+      summary: Get Grading Category by Unique ID
+      description: "Grading Categories are used to organize Assignments in the Section. They can also be weighted for term\
+        \ grade calculation.\r\nWeighting apply to the entire length of the class or it can be by Grading Period.<br />\r\n\
+        Each Grading Category is based on a GradingCategoryCode, which can be referenced in its own endpoint.\r\nThe description\
+        \ and color of each Grading Category comes from its GradingCategoryCode and cannot be modified on the Grading Category\
+        \ itself."
+      operationId: GradingCategories_v1_GetGradingCategory
+      parameters:
+      - name: gradingCategoryId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GradingCategory'
+  /v1/gradingcategorycodes:
+    get:
+      tags:
+      - GradingCategoryCodes_v1
+      summary: Get Grading Category Codes
+      description: "Grading Category Codes are user defined codes that can be used to create Grading Categories for Sections.<br\
+        \ />\r\nSee the GradingCategories documentation for more information on their relationship."
+      operationId: GradingCategoryCodes_v1_GetGradingCategoryCodes
+      parameters:
+      - name: schoolYear
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+      - name: categoryCode
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: paging.limit
+        in: query
+        description: The number of items per page
+        required: false
+        schema:
+          type: integer
+          maximum: 10000
+          minimum: 1
+          format: int32
+      - name: paging.cursor
+        in: query
+        description: The cursor to the next page
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/GradingCategoryCode'
+  /v1/schools/{schoolId}/gradingperiods:
+    get:
+      tags:
+      - GradingPeriods_v1
+      summary: Get Grading Periods
+      description: "Grading Periods are date ranges used to divide up the school year for grading. They are specific to the\
+        \ School and School Year.\r\nOne or more Grading Periods can apply to a single Section. Refer to the Section endpoint\
+        \ to see which Grading Periods apply to each Section."
+      operationId: GradingPeriods_v1_GetGradingPeriods
+      parameters:
+      - name: schoolId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: schoolYear
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+      - name: periodNbr
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+      - name: paging.limit
+        in: query
+        description: The number of items per page
+        required: false
+        schema:
+          type: integer
+          maximum: 10000
+          minimum: 1
+          format: int32
+      - name: paging.cursor
+        in: query
+        description: The cursor to the next page
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/GradingPeriod'
+  /v1/gradingperiods/{gradingPeriodKey}:
+    get:
+      tags:
+      - GradingPeriods_v1
+      summary: Get Grading Period by Key
+      description: "Grading Periods are date ranges used to divide up the school year for grading. They are specific to the\
+        \ School and School Year.\r\nOne or more Grading Periods can apply to a single Section. Refer to the Section endpoint\
+        \ to see which Grading Periods apply to each Section."
+      operationId: GradingPeriods_v1_GetGradingPeriod
+      parameters:
+      - name: gradingPeriodKey
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GradingPeriod'
+  /v1/guardians:
+    get:
+      tags:
+      - Guardians_v1
+      summary: Get Guardians for a Student
+      operationId: Guardians_v1_GetGuardians
+      parameters:
+      - name: guardianNameId
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+      - name: studentNameId
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+      - name: paging.limit
+        in: query
+        description: The number of items per page
+        required: false
+        schema:
+          type: integer
+          maximum: 10000
+          minimum: 1
+          format: int32
+      - name: paging.cursor
+        in: query
+        description: The cursor to the next page
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Guardian'
+  /v1/schools/{schoolId}/guardians:
+    get:
+      tags:
+      - Guardians_v1
+      summary: Get Guardians for a School
+      operationId: Guardians_v1_GetGuardiansForSchool
+      parameters:
+      - name: schoolId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: paging.limit
+        in: query
+        description: The number of items per page
+        required: false
+        schema:
+          type: integer
+          maximum: 10000
+          minimum: 1
+          format: int32
+      - name: paging.cursor
+        in: query
+        description: The cursor to the next page
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Guardian'
+  /v1/names:
+    get:
+      tags:
+      - Names_v1
+      summary: Get All Names
+      description: Names are the names and personal information for any type of user. They are linked to various other endpoints
+        by NameId.
+      operationId: Names_v1_GetNames
+      parameters:
+      - name: username
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: paging.limit
+        in: query
+        description: The number of items per page
+        required: false
+        schema:
+          type: integer
+          maximum: 10000
+          minimum: 1
+          format: int32
+      - name: paging.cursor
+        in: query
+        description: The cursor to the next page
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Name'
+  /v1/names/{nameId}:
+    get:
+      tags:
+      - Names_v1
+      summary: Get Name by Unique ID
+      description: Names are the names and personal information for any type of user. They are linked to various other endpoints
+        by NameId.
+      operationId: Names_v1_GetName
+      parameters:
+      - name: nameId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int32
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Name'
+  /v1/relationships:
+    get:
+      tags:
+      - Relationships_v1
+      summary: Get Student/Guardian Relationships
+      description: Relationships are the district defined codes for how students are related to Guardians.
+      operationId: Relationships_v1_GetRelationships
+      parameters:
+      - name: relationshipCode
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: paging.limit
+        in: query
+        description: The number of items per page
+        required: false
+        schema:
+          type: integer
+          maximum: 10000
+          minimum: 1
+          format: int32
+      - name: paging.cursor
+        in: query
+        description: The cursor to the next page
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Relationship'
+  /v1/schools:
+    get:
+      tags:
+      - Schools_v1
+      summary: Get All Schools
+      description: Schools are just what they sound like. Many other endpoints such as Courses, Sections, and Grading Periods
+        are school specific.
+      operationId: Schools_v1_GetSchools
+      parameters:
+      - name: paging.limit
+        in: query
+        description: The number of items per page
+        required: false
+        schema:
+          type: integer
+          maximum: 10000
+          minimum: 1
+          format: int32
+      - name: paging.cursor
+        in: query
+        description: The cursor to the next page
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/School'
+  /v1/schools/{schoolId}:
+    get:
+      tags:
+      - Schools_v1
+      summary: Get School by Unique ID
+      description: Schools are just what they sound like. Many other endpoints such as Courses, Sections, and Grading Periods
+        are school specific.
+      operationId: Schools_v1_GetSchool
+      parameters:
+      - name: schoolId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/School'
+  /v1/schools/{schoolId}/coursecount:
+    get:
+      tags:
+      - Schools_v1
+      summary: Get Count of Courses for a School
+      operationId: Schools_v1_GetCourseCount
+      parameters:
+      - name: schoolId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: schoolYear
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/APICount'
+  /v1/schools/{schoolId}/gradingperiodcount:
+    get:
+      tags:
+      - Schools_v1
+      summary: Get Count of Grading Periods for a School
+      operationId: Schools_v1_GetSchoolGradingPeriodCount
+      parameters:
+      - name: schoolId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: schoolYear
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/APICount'
+  /v1/schools/{schoolId}/sectioncount:
+    get:
+      tags:
+      - Schools_v1
+      summary: Get Count of Sections for a School
+      operationId: Schools_v1_GetSectionCount
+      parameters:
+      - name: schoolId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: schoolYear
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/APICount'
+  /v1/schools/{schoolId}/studentcount:
+    get:
+      tags:
+      - Schools_v1
+      summary: Get Count of Students for a School
+      operationId: Schools_v1_GetStudentCount
+      parameters:
+      - name: schoolId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/APICount'
+  /v1/courses/{courseId}/sections:
+    get:
+      tags:
+      - Sections_v1
+      summary: Get Sections for a Course
+      description: "Sections are based on Courses. Grading information such as Assignments, Grading Categories, and Grading\
+        \ Periods apply to Sections.\r\nThe Enrollments endpoint lists the students and staff associated with each Section."
+      operationId: Sections_v1_GetSections
+      parameters:
+      - name: courseId
+        in: path
+        description: Unique Course Id
+        required: true
+        schema:
+          type: integer
+          format: int32
+      - name: paging.limit
+        in: query
+        description: The number of items per page
+        required: false
+        schema:
+          type: integer
+          maximum: 10000
+          minimum: 1
+          format: int32
+      - name: paging.cursor
+        in: query
+        description: The cursor to the next page
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Section'
+  /v1/schools/{schoolId}/sections:
+    get:
+      tags:
+      - Sections_v1
+      summary: Get Sections for a School
+      description: "Sections are based on Courses. Grading information such as Assignments, Grading Categories, and Grading\
+        \ Periods apply to Sections.\r\nThe Enrollments endpoint lists the students and staff associated with each Section."
+      operationId: Sections_v1_GetSchoolSections
+      parameters:
+      - name: schoolId
+        in: path
+        description: Unique School Id
+        required: true
+        schema:
+          type: string
+      - name: schoolYear
+        in: query
+        description: School Year
+        required: false
+        schema:
+          type: integer
+          format: int32
+      - name: paging.limit
+        in: query
+        description: The number of items per page
+        required: false
+        schema:
+          type: integer
+          maximum: 10000
+          minimum: 1
+          format: int32
+      - name: paging.cursor
+        in: query
+        description: The cursor to the next page
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Section'
+  /v1/sections/{sectionId}:
+    get:
+      tags:
+      - Sections_v1
+      summary: Get Section by Unique ID
+      description: "Sections are based on Courses. Grading information such as Assignments, Grading Categories, and Grading\
+        \ Periods apply to Sections.\r\nThe Enrollments endpoint lists the students and staff associated with each Section."
+      operationId: Sections_v1_GetSection
+      parameters:
+      - name: sectionId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Section'
+  /v1/sections/{sectionId}/studentenrollmentcount:
+    get:
+      tags:
+      - Sections_v1
+      summary: Get Enrollment Count for Section
+      description: "Sections are based on Courses. Grading information such as Assignments, Grading Categories, and Grading\
+        \ Periods apply to Sections.\r\nThe Enrollments endpoint lists the students and staff associated with each Section."
+      operationId: Sections_v1_GetStudentEnrollmentCount
+      parameters:
+      - name: sectionId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/APICount'
+  /v1/settings:
+    get:
+      tags:
+      - Settings_v1
+      summary: Get Settings
+      description: Get Settings
+      operationId: Settings_v1_GetSettings
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Setting'
+  /v1/specialcodes:
+    get:
+      tags:
+      - SpecialCodes_v1
+      summary: Get Special Codes
+      description: Special Codes can optionally be used to denote a special status on a student's Assignment Score. They are
+        School Year specific.
+      operationId: SpecialCodes_v1_GetSpecialCodes
+      parameters:
+      - name: schoolYear
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+      - name: specialCode
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: paging.limit
+        in: query
+        description: The number of items per page
+        required: false
+        schema:
+          type: integer
+          maximum: 10000
+          minimum: 1
+          format: int32
+      - name: paging.cursor
+        in: query
+        description: The cursor to the next page
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SpecialCode'
+  /v1/staffmembers/{nameId}:
+    get:
+      tags:
+      - StaffMembers_v1
+      summary: Get Staff Member by Unique ID
+      description: Staff Members are linked to Sections with the Enrollments endpoint. A Staff Member can belong to any number
+        of Schools.
+      operationId: StaffMembers_v1_GetStaffMember
+      parameters:
+      - name: nameId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int32
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffMember'
+  /v1/staffmembers:
+    get:
+      tags:
+      - StaffMembers_v1
+      summary: Get All Staff Members
+      description: Staff Members are linked to Sections with the Enrollments endpoint. A Staff Member can belong to any number
+        of Schools.
+      operationId: StaffMembers_v1_GetAllStaffMembers
+      parameters:
+      - name: username
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: employeeId
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: paging.limit
+        in: query
+        description: The number of items per page
+        required: false
+        schema:
+          type: integer
+          maximum: 10000
+          minimum: 1
+          format: int32
+      - name: paging.cursor
+        in: query
+        description: The cursor to the next page
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/StaffMember'
+  /v1/schools/{schoolId}/staffmembers:
+    get:
+      tags:
+      - StaffMembers_v1
+      summary: Get Staff Members for a School
+      description: Staff Members are linked to Sections with the Enrollments endpoint. A Staff Member can belong to any number
+        of Schools.
+      operationId: StaffMembers_v1_GetSchoolStaffMembers
+      parameters:
+      - name: schoolId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: username
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: employeeId
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: paging.limit
+        in: query
+        description: The number of items per page
+        required: false
+        schema:
+          type: integer
+          maximum: 10000
+          minimum: 1
+          format: int32
+      - name: paging.cursor
+        in: query
+        description: The cursor to the next page
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/StaffMember'
+  /v1/students:
+    get:
+      tags:
+      - Students_v1
+      summary: Get All Students
+      description: Students are linked to Sections with the Enrollments endpoint. A Student can belong to more than one School
+        but will only have one Default School at a time.
+      operationId: Students_v1_GetStudents
+      parameters:
+      - name: username
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: paging.limit
+        in: query
+        description: The number of items per page
+        required: false
+        schema:
+          type: integer
+          maximum: 10000
+          minimum: 1
+          format: int32
+      - name: paging.cursor
+        in: query
+        description: The cursor to the next page
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Student'
+  /v1/students/{nameId}:
+    get:
+      tags:
+      - Students_v1
+      summary: Get Student by Unique ID
+      description: Students are linked to Sections with the Enrollments endpoint. A Student can belong to more than one School
+        but will only have one Default School at a time.
+      operationId: Students_v1_GetStudent
+      parameters:
+      - name: nameId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int32
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Student'
+  /v1/schools/{schoolId}/students:
+    get:
+      tags:
+      - Students_v1
+      summary: Get Students for a School
+      description: Students are linked to Sections with the Enrollments endpoint. A Student can belong to more than one School
+        but will only have one Default School at a time.
+      operationId: Students_v1_GetSchoolStudents
+      parameters:
+      - name: schoolId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: paging.limit
+        in: query
+        description: The number of items per page
+        required: false
+        schema:
+          type: integer
+          maximum: 10000
+          minimum: 1
+          format: int32
+      - name: paging.cursor
+        in: query
+        description: The cursor to the next page
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Student'
+  /v1/schools/{schoolId}/subjects:
+    get:
+      tags:
+      - Subjects_v1
+      summary: Get Subjects
+      description: Subjects are used to organize Courses and are linked by SubjectCode. Subjects are specific to the School
+        and School Year.
+      operationId: Subjects_v1_GetSubjects
+      parameters:
+      - name: schoolId
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: schoolYear
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+      - name: subjectCode
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: paging.limit
+        in: query
+        description: The number of items per page
+        required: false
+        schema:
+          type: integer
+          maximum: 10000
+          minimum: 1
+          format: int32
+      - name: paging.cursor
+        in: query
+        description: The cursor to the next page
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Subject'
+components:
+  securitySchemes:
+    oauth2:
+      type: oauth2
+      description: Client credentials with the API key and secret ISCorp issues. Token URL to confirm.
+      flows:
+        clientCredentials:
+          tokenUrl: https://skyward.iscorp.com/APIupliftacamiSTU/oauth/token
+          scopes: {}
+  schemas:
+    AbsenceReason:
+      type: object
+      properties:
+        SchoolId:
+          type: string
+          description: School Id
+        SchoolYear:
+          type: integer
+          format: int32
+          description: SchoolYear
+        AbsenceReasonCode:
+          type: string
+          description: Absence Reason Code
+        ShortDescription:
+          type: string
+          description: Short Description
+        LongDescription:
+          type: string
+          description: Long Description
+      description: AbsenceReason Model
+    AbsenceType:
+      type: object
+      properties:
+        SchoolId:
+          type: string
+          description: School Id
+        SchoolYear:
+          type: integer
+          format: int32
+          description: School Year
+        AbsenceTypeCode:
+          type: string
+          description: Absence Type Code
+        AbsenceCategory:
+          type: string
+          description: Absence Category
+        ShortDescription:
+          type: string
+          description: Short Description
+        LongDescription:
+          type: string
+          description: Long Description
+      description: AbsenceType Model
+    Assignment:
+      type: object
+      properties:
+        AssignmentId:
+          type: string
+          description: Assignment Id
+        SectionId:
+          type: string
+          description: Section Id
+        AssignmentTitle:
+          type: string
+          description: Assignment Title
+        AssignmentDescription:
+          type: string
+          description: Assignment Description
+        DueDate:
+          type: string
+          format: date-time
+          description: Assignment Due Date - date only; does not use time
+        GradingCategoryCode:
+          type: string
+          description: Grading Category Code - links to a GradingCategory for the Section
+        SkillUniqueId:
+          type: string
+          description: Skill Unique Id - only used in Standards-based gradebooks
+        MaxPoints:
+          type: number
+          format: double
+          description: Max Points
+      description: Assignment Model
+    AssignmentScore:
+      type: object
+      required:
+      - AssignmentId
+      - StudentNameId
+      properties:
+        AssignmentId:
+          type: string
+          description: Assignment Id
+        StudentNameId:
+          type: integer
+          format: int32
+          description: Student Name Id
+        Score:
+          type: number
+          format: double
+          description: Score
+        Grade:
+          type: string
+          description: Grade
+        Percent:
+          type: number
+          format: double
+          description: Percent
+        SpecialCode:
+          type: string
+          description: Special Code - optionally denotes a special status for the Student Score
+        NoCount:
+          type: boolean
+          description: No Count - score on this assignment will not count towards the student's grade
+        Missing:
+          type: boolean
+          description: Missing - ungraded and past due or manually marked as missing by the teacher
+        Comment:
+          type: string
+          description: Assignment Comment
+      description: AssignmentScore Model
+    Course:
+      type: object
+      properties:
+        CourseId:
+          type: integer
+          format: int32
+          description: Course Id
+        SchoolId:
+          type: string
+          description: School Id
+        SchoolYear:
+          type: integer
+          format: int32
+          description: School Year
+        CourseKey:
+          type: string
+          description: Course Key
+        CourseShortDesc:
+          type: string
+          description: Course Short Description
+        CourseLongDesc:
+          type: string
+          description: Course Long Description
+        DepartmentCode:
+          type: string
+          description: Department Code
+        SubjectCode:
+          type: string
+          description: Subject Code
+        CourseStatus:
+          type: string
+          description: Status [active | inactive]
+        IsStandards:
+          type: boolean
+          description: IsStandards - Is this a standards based course
+      description: Course Model
+    Department:
+      type: object
+      properties:
+        SchoolId:
+          type: string
+          description: School Id
+        SchoolYear:
+          type: integer
+          format: int32
+          description: School Year
+        DepartmentCode:
+          type: string
+          description: Department Code
+        ShortDescription:
+          type: string
+          description: Short Description
+        LongDescription:
+          type: string
+          description: Long Description
+      description: Department Model
+    District:
+      type: object
+      properties:
+        DistrictCode:
+          type: string
+          description: District Code
+        DistrictName:
+          type: string
+          description: District Name
+        StreetAddress:
+          type: string
+          description: Street Address
+        City:
+          type: string
+          description: City
+        State:
+          type: string
+          description: State
+        ZipCode:
+          type: string
+          description: Zip Code
+        OneLineAddress:
+          type: string
+          description: Full Address on One Line
+        Website:
+          type: string
+          description: District Website
+      description: District Model
+    APICount:
+      type: object
+      properties:
+        Count:
+          type: integer
+          format: int32
+          description: Count
+      description: APICount Model
+    EmergencyContact:
+      type: object
+      properties:
+        StudentNameId:
+          type: integer
+          format: int32
+          description: Student Name Id
+        ContactNameId:
+          type: integer
+          format: int32
+          description: Emergency Contact Name Id
+        ContactOrderNumber:
+          type: integer
+          format: int32
+          description: Contact Order Number
+        CanPickUpStudent:
+          type: boolean
+          description: Can Pick Up Student
+      description: Emergency Contact Model
+    Enrollment:
+      type: object
+      properties:
+        EnrollmentId:
+          type: string
+          description: Enrollment Id
+        CourseId:
+          type: integer
+          format: int32
+          description: Course Id
+        SectionId:
+          type: string
+          description: Section Id
+        SchoolId:
+          type: string
+          description: School Id
+        NameId:
+          type: integer
+          format: int32
+          description: Name Id
+        EnrType:
+          type: string
+          description: Enrollment Type [student | teacher | alternate (teacher)]
+        EnrStatus:
+          type: string
+          description: Enrollment Status [active | dropped |  (not enrolled)]
+        StartDate:
+          type: string
+          format: date-time
+          description: Start Date
+        EndDate:
+          type: string
+          format: date-time
+          description: End Date
+      description: Enrollment Model
+    Error:
+      type: object
+      properties:
+        ErrorCode:
+          type: integer
+          format: int32
+          description: Error Code
+        Explanation:
+          type: string
+          description: Explanation
+      description: Error Code Model
+    GradingCategory:
+      type: object
+      properties:
+        GradingCategoryId:
+          type: string
+          description: Grading Category Id
+        SectionId:
+          type: string
+          description: Section Id
+        CategoryCode:
+          type: string
+          description: Category Code - link to GradingCategoryCode
+        CategoryDescription:
+          type: string
+          description: Category Description
+        CategoryWeight:
+          type: number
+          format: double
+          description: Category Weight
+        CategoryColor:
+          type: string
+          description: Category Color
+        GradingPeriodKey:
+          type: string
+          description: Grading Period Key
+      description: Grading Category Model
+    GradingCategoryCode:
+      type: object
+      properties:
+        SchoolYear:
+          type: integer
+          format: int32
+          description: School Year
+        CategoryCode:
+          type: string
+          description: Category Code
+        CategoryDescription:
+          type: string
+          description: Category Description
+        CategoryColor:
+          type: string
+          description: Category Color
+        IsActive:
+          type: boolean
+          description: Is Active
+      description: Grading Category Code Model
+    GradingPeriod:
+      type: object
+      properties:
+        GradingPeriodKey:
+          type: string
+          description: Grading Period Key
+        SchoolId:
+          type: string
+          description: School Id
+        SchoolYear:
+          type: integer
+          format: int32
+          description: School Year
+        PeriodNbr:
+          type: integer
+          format: int32
+          description: Grading Period Number
+        PeriodDesc:
+          type: string
+          description: Grading Period Description
+        StartDate:
+          type: string
+          format: date-time
+          description: Grading Period Start Date - date only; does not use time
+        EndDate:
+          type: string
+          format: date-time
+          description: Grading Period End Date - date only; does not use time
+        StartGradeEntry:
+          type: string
+          format: date-time
+          description: Grade Entry Start
+        EndGradeEntry:
+          type: string
+          format: date-time
+          description: Grade Entry End - cutoff for when teachers can enter grades
+      description: Grading Period Model
+    Guardian:
+      type: object
+      properties:
+        Students:
+          type: array
+          items:
+            $ref: '#/components/schemas/GuardianStudent'
+        GuardianNameId:
+          type: integer
+          format: int32
+          description: Guardian Name Id
+        FirstName:
+          type: string
+          description: First Name
+        MiddleName:
+          type: string
+          description: Middle Name
+        LastName:
+          type: string
+          description: Last Name
+        DisplayNameFML:
+          type: string
+          description: Display Name - First Middle Last
+        DisplayNameLFM:
+          type: string
+          description: Display Name - Last, First Middle
+        Username:
+          type: string
+          description: Username
+        Email:
+          type: string
+          description: Email Address
+        Gender:
+          type: string
+          description: Gender
+        PhoneNumber:
+          type: string
+          description: Phone Number
+        PhoneNumber2:
+          type: string
+          description: Phone Number 2
+        PhoneNumber2Type:
+          type: string
+          description: Phone Number 2 Type
+        PhoneNumber3:
+          type: string
+          description: Phone Number 3
+        PhoneNumber3Type:
+          type: string
+          description: Phone Number 3 Type
+        StreetAddress:
+          type: string
+          description: Street Address
+        City:
+          type: string
+          description: City
+        State:
+          type: string
+          description: State
+        ZipCode:
+          type: string
+          description: Zip Code
+        OneLineAddress:
+          type: string
+          description: Full Address on One Line
+        MailStreetAddress:
+          type: string
+          description: Mailing Street Address
+        MailCity:
+          type: string
+          description: Mailing City
+        MailState:
+          type: string
+          description: Mailing State
+        MailZipCode:
+          type: string
+          description: Mailing Zip Code
+        MailOneLineAddress:
+          type: string
+          description: Mailing Full Address on One Line
+      description: Guardian Model
+    GuardianStudent:
+      type: object
+      properties:
+        StudentNameId:
+          type: integer
+          format: int32
+          description: Student Name Id
+        FamilyOrderNumber:
+          type: integer
+          format: int32
+          description: Family Number
+        GuardianOrderNumber:
+          type: integer
+          format: int32
+          description: Guardian Order Number
+        RelationshipCode:
+          type: string
+          description: Relationship Code
+        RelationshipDesc:
+          type: string
+          description: Relationship Description
+      description: Guardian Student Model
+    Name:
+      type: object
+      properties:
+        UserTypes:
+          type: array
+          items:
+            type: string
+        NameId:
+          type: integer
+          format: int32
+          description: Name Id
+        FirstName:
+          type: string
+          description: First Name
+        MiddleName:
+          type: string
+          description: Middle Name
+        LastName:
+          type: string
+          description: Last Name
+        DisplayNameFML:
+          type: string
+          description: Display Name - First Middle Last
+        DisplayNameLFM:
+          type: string
+          description: Display Name - Last, First Middle
+        Username:
+          type: string
+          description: Username
+        Email:
+          type: string
+          description: Email Address
+        Gender:
+          type: string
+          description: Gender
+        PhoneNumber:
+          type: string
+          description: Phone Number
+        PhoneNumber2:
+          type: string
+          description: Phone Number 2
+        PhoneNumber2Type:
+          type: string
+          description: Phone Number 2 Type
+        PhoneNumber3:
+          type: string
+          description: Phone Number 3
+        PhoneNumber3Type:
+          type: string
+          description: Phone Number 3 Type
+        StreetAddress:
+          type: string
+          description: Street Address
+        City:
+          type: string
+          description: City
+        State:
+          type: string
+          description: State
+        ZipCode:
+          type: string
+          description: Zip Code
+        OneLineAddress:
+          type: string
+          description: Full Address on One Line
+        MailStreetAddress:
+          type: string
+          description: Mailing Street Address
+        MailCity:
+          type: string
+          description: Mailing City
+        MailState:
+          type: string
+          description: Mailing State
+        MailZipCode:
+          type: string
+          description: Mailing Zip Code
+        MailOneLineAddress:
+          type: string
+          description: Mailing Full Address on One Line
+      description: Name Model
+    Relationship:
+      type: object
+      properties:
+        RelationshipCode:
+          type: string
+          description: Relationship Code
+        ShortDescription:
+          type: string
+          description: Relationship Short Description
+        LongDescription:
+          type: string
+          description: Relationship Long Description
+      description: Relationship Model
+    School:
+      type: object
+      properties:
+        SchoolId:
+          type: string
+          description: School Id
+        SchoolName:
+          type: string
+          description: School Name
+        CurrentSchoolYear:
+          type: integer
+          format: int32
+          description: Current School Year
+        GradeLow:
+          type: string
+          description: Grade Low
+        GradeHigh:
+          type: string
+          description: Grade High
+        StreetAddress:
+          type: string
+          description: Street Address
+        City:
+          type: string
+          description: City
+        State:
+          type: string
+          description: State
+        ZipCode:
+          type: string
+          description: Zip Code
+        OneLineAddress:
+          type: string
+          description: Full Address on One Line
+        PrincipalNameId:
+          type: integer
+          format: int32
+          description: Principal Name ID
+      description: School Model
+    Section:
+      type: object
+      properties:
+        Periods:
+          type: array
+          items:
+            type: string
+        GradingPeriodIds:
+          type: array
+          items:
+            type: string
+        SectionId:
+          type: string
+          description: Section Id
+        CourseId:
+          type: integer
+          format: int32
+          description: Course Id
+        SchoolId:
+          type: string
+          description: School Id
+        SchoolYear:
+          type: integer
+          format: int32
+          description: School Year
+        SectionCode:
+          type: string
+          description: Section Code
+        DisplayName:
+          type: string
+          description: Section Display Name
+        SectionStatus:
+          type: string
+          description: Section Status [active | inactive]
+        GradingCategoryWeightType:
+          type: string
+          description: Grading Category Weight Type [points | weight | weightByGP]
+        GradingCategoryModifiable:
+          type: boolean
+          description: Is the Grading Category Modifiable
+        ControlSetLiteral:
+          type: string
+          description: Class Control Set Id
+        ControlSetDesc:
+          type: string
+          description: Class Control Set Description
+        ControlSetStartTerm:
+          type: integer
+          format: int32
+          description: Start Term
+        ControlSetEndTerm:
+          type: integer
+          format: int32
+          description: Stop Term
+      description: Section Model
+    Setting:
+      type: object
+      properties:
+        ReleaseLevel:
+          type: string
+          description: Release Level
+        LocalTime:
+          type: string
+          format: date-time
+          description: System Time
+        TCP:
+          type: boolean
+          description: TCP
+      description: Settings Model
+    SpecialCode:
+      type: object
+      properties:
+        SchoolYear:
+          type: integer
+          format: int32
+          description: School Year
+        SpecCode:
+          type: string
+          description: Special Code
+        CodeDescription:
+          type: string
+          description: Special Code Description
+        CountAsMissing:
+          type: boolean
+          description: Special Code automatically sets Assignment Score to Missing
+        NoCount:
+          type: boolean
+          description: Special Code automatically sets Assignment Score to No Count
+      description: Special Code Model
+    StaffMember:
+      type: object
+      properties:
+        TeacherSchoolIds:
+          type: array
+          items:
+            type: string
+        SchoolIds:
+          type: array
+          items:
+            type: string
+        NameId:
+          type: integer
+          format: int32
+          description: Name Id
+        FirstName:
+          type: string
+          description: First Name
+        MiddleName:
+          type: string
+          description: Middle Name
+        LastName:
+          type: string
+          description: Last Name
+        DisplayNameFML:
+          type: string
+          description: Display Name - First Middle Last
+        DisplayNameLFM:
+          type: string
+          description: Display Name - Last, First Middle
+        Username:
+          type: string
+          description: Username
+        Email:
+          type: string
+          description: Email Address
+        Gender:
+          type: string
+          description: Gender
+        StaffTitle:
+          type: string
+          description: Staff Title
+        IsTeacher:
+          type: boolean
+          description: Is Teacher
+        IsDisciplineOfficer:
+          type: boolean
+          description: Is Discipline Officer
+        IsSubstitute:
+          type: boolean
+          description: Is Substitute
+        IsCounselor:
+          type: boolean
+          description: Is Counselor
+        PrimarySchoolId:
+          type: string
+          description: Primary School
+        EmployeeId:
+          type: string
+          description: Employee Id
+      description: Staff Member Model
+    Student:
+      type: object
+      properties:
+        SchoolIds:
+          type: array
+          items:
+            type: string
+        NameId:
+          type: integer
+          format: int32
+          description: Name Id
+        FirstName:
+          type: string
+          description: First Name
+        MiddleName:
+          type: string
+          description: Middle Name
+        LastName:
+          type: string
+          description: Last Name
+        DateOfBirth:
+          type: string
+          format: date-time
+          description: Date of Birth
+        GradYr:
+          type: integer
+          format: int32
+          description: Graduation Year
+        DisplayNameFML:
+          type: string
+          description: Display Name - First Middle Last
+        DisplayNameLFM:
+          type: string
+          description: Display Name - Last, First Middle
+        Username:
+          type: string
+          description: Username
+        SchoolEmail:
+          type: string
+          description: School Email Address
+        HomeEmail:
+          type: string
+          description: Home Email Address
+        Gender:
+          type: string
+          description: Gender
+        GradeLevel:
+          type: string
+          description: Grade Level
+        DisplayId:
+          type: string
+          description: Display ID - usually called Other ID within Skyward software
+        DefaultSchoolId:
+          type: string
+          description: Student's Default School
+        StudentPathCode:
+          type: string
+          description: Student Path Code
+        StateId:
+          type: string
+          description: State Id
+        FederalRace:
+          type: string
+          description: Federal Race - (A) Asian, (B) Black or African American, (I) American Indian or Alaska Native, (P)
+            Native Hawaiian or Other Pacific Islander, (W) White
+        HispanicLatinoEthnicity:
+          type: boolean
+          description: Hispanic/Latino Ethnicity
+      description: Student Model
+    Subject:
+      type: object
+      properties:
+        SchoolId:
+          type: string
+          description: School Id
+        SchoolYear:
+          type: integer
+          format: int32
+          description: School Year
+        SubjectCode:
+          type: string
+          description: Subject Code
+        ShortDescription:
+          type: string
+          description: Short Description
+        LongDescription:
+          type: string
+          description: Long Description
+      description: Subject Model
