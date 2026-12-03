@@ -1,0 +1,520 @@
+openapi: 3.0.3
+info:
+  title: Accelerate (Agilix Buzz)
+  version: 1.0.0
+  description: |
+    Hand written from the official Agilix Buzz command docs (api.agilixbuzz.com/docs, read 2026-12-02 and 2026-12-03)
+    and the calls the Rewst Classic Accelerate workflows make. Agilix publishes no OpenAPI file.
+
+    Buzz is command style, not REST: every call goes to /cmd with the command name in the query string.
+    Each operation path carries its command and _format=JSON so the response comes back as JSON.
+
+    Every response is wrapped in {"response": {"code": "OK", ...}}. A code other than OK is a failure even
+    when the HTTP status is 200. Batch commands (createusers2, updateusers, updaterights) always return 200
+    and put one result per item in response.responses.response[], so check each item's code.
+
+    Authentication: a session token from login3 (username and password), sent as a Bearer token. The token
+    is minted by the Rewst auth method, not by an operation in this spec. See accelerate-notes.md.
+servers:
+  - url: https://api.agilixbuzz.com
+    description: Host the Classic workflows use
+  - url: https://backgroundapi.agilixbuzz.com
+    description: Host the current command docs name for background (API) calls
+security:
+  - buzzToken: []
+tags:
+  - name: Users
+  - name: Enrollments
+paths:
+  /cmd?cmd=listusers&_format=JSON:
+    get:
+      tags: [Users]
+      operationId: listUsers
+      summary: List users
+      description: |
+        Lists users in a domain. Use text for an exact match on id, reference, username or email (close match
+        on first or last name), or query for a filter such as /email='name@school.org' (case insensitive).
+        A one user result is still an array. No match returns "users": {} with no user key.
+        Rights: ReadUser on the domain.
+      parameters:
+        - name: domainid
+          in: query
+          required: true
+          description: Domain to search. UMOS (Uplift) students are in 121676553.
+          schema:
+            type: string
+        - name: text
+          in: query
+          required: false
+          description: Exact match on id, reference, username or email; close match on first or last name.
+          schema:
+            type: string
+        - name: query
+          in: query
+          required: false
+          description: "Free form data query, for example /email='name@uplift-mi.org'. Fields: /id, /firstname, /lastname, /reference, /guid, /username, /email, /active and the date fields."
+          schema:
+            type: string
+        - name: show
+          in: query
+          required: false
+          description: current (default, non deleted users), deleted, or all.
+          schema:
+            type: string
+            enum: [current, deleted, all]
+        - name: limit
+          in: query
+          required: false
+          description: Most users to return. Default 100; 0 means no limit.
+          schema:
+            type: integer
+        - name: includedescendantdomains
+          in: query
+          required: false
+          description: Also search child domains. Default false.
+          schema:
+            type: boolean
+        - name: select
+          in: query
+          required: false
+          description: Extra data, comma separated (data, domain, enrollmentcounts, session and others).
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Users found (an empty object when none match).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListUsersResponse'
+  /cmd?cmd=getuser2&_format=JSON:
+    get:
+      tags: [Users]
+      operationId: getUser
+      summary: Get a user
+      description: |
+        Gets one user by id, including flags (Classic treats 2 as inactive). Rights: ReadUser on the domain.
+      parameters:
+        - name: userid
+          in: query
+          required: true
+          description: Accelerate user id.
+          schema:
+            type: string
+        - name: select
+          in: query
+          required: false
+          description: Extra data, comma separated (data, domain, enrollmentcounts, session and others).
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The user.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GetUserResponse'
+  /cmd?cmd=createusers2&_format=JSON:
+    post:
+      tags: [Users]
+      operationId: createUsers
+      summary: Create users
+      description: |
+        Creates one or more users. The outer code does not mean each user worked: check
+        response.responses.response[n].code; the new id is in response.responses.response[n].user.userid.
+        Rights: CreateUser on the domain.
+      parameters:
+        - name: forcepasswordchange
+          in: query
+          required: false
+          description: Make the user change the password at first sign in. Default false.
+          schema:
+            type: boolean
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [requests]
+              properties:
+                requests:
+                  type: object
+                  required: [user]
+                  properties:
+                    user:
+                      type: array
+                      minItems: 1
+                      items:
+                        $ref: '#/components/schemas/NewUser'
+            example:
+              requests:
+                user:
+                  - username: first.last
+                    firstname: First
+                    lastname: Last
+                    email: first.last@uplift-mi.org
+                    domainid: '121676553'
+                    reference: UMOS-Student
+                    flags: '0'
+                    rights: '0'
+      responses:
+        '200':
+          description: One result per user, in request order.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BatchResponse'
+  /cmd?cmd=updateusers&_format=JSON:
+    post:
+      tags: [Users]
+      operationId: updateUsers
+      summary: Update users
+      description: |
+        Changes fields on existing users. Send userid plus only the fields to change. Classic uses this to
+        set flags to 0 (reactivate) or 2 (deactivate). Check each item's code. Rights: UpdateUser.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [requests]
+              properties:
+                requests:
+                  type: object
+                  required: [user]
+                  properties:
+                    user:
+                      type: array
+                      minItems: 1
+                      items:
+                        $ref: '#/components/schemas/UserUpdate'
+            example:
+              requests:
+                user:
+                  - userid: '283129263'
+                    flags: 2
+      responses:
+        '200':
+          description: One result per user, in request order.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BatchResponse'
+  /cmd?cmd=updaterights&_format=JSON:
+    post:
+      tags: [Users]
+      operationId: updateRights
+      summary: Update rights
+      description: |
+        Gives a user (actorid) rights on an entity (entityid). Classic links a guardian to a student with
+        actorid = guardian id, entityid = student id, flags 512. Check each item's code.
+        Rights: ReadUser on the actor and ControlDomain on the entity.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [requests]
+              properties:
+                requests:
+                  type: object
+                  required: [rights]
+                  properties:
+                    rights:
+                      type: array
+                      minItems: 1
+                      items:
+                        $ref: '#/components/schemas/RightsGrant'
+            example:
+              requests:
+                rights:
+                  - actorid: '1257'
+                    entityid: '283129263'
+                    flags: '512'
+      responses:
+        '200':
+          description: One result per grant, in request order.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BatchResponse'
+  /cmd?cmd=updatepassword&_format=JSON:
+    post:
+      tags: [Users]
+      operationId: updatePassword
+      summary: Set a user's password
+      description: |
+        Sets another user's password. The body envelope is "request" (singular) and repeats the command name.
+        A warning of PasswordPolicyRequirementsNotMet means it worked but the password is weak.
+        Rights: UpdateUser on the user.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [request]
+              properties:
+                request:
+                  type: object
+                  required: [cmd, userid, password]
+                  properties:
+                    cmd:
+                      type: string
+                      enum: [updatepassword]
+                      default: updatepassword
+                    userid:
+                      type: string
+                      description: Accelerate user id.
+                    password:
+                      type: string
+                      format: password
+                      description: New password.
+      responses:
+        '200':
+          description: Result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SimpleResponse'
+  /cmd?cmd=listuserenrollments&_format=JSON:
+    get:
+      tags: [Enrollments]
+      operationId: listUserEnrollments
+      summary: List a user's enrollments
+      description: |
+        Lists a user's enrollments. By default only active or suspended ones (enrollments up to 3 months past
+        their end date still count). Add select=course.teachers to get each course's teachers with their
+        emails. No enrollments returns "enrollments": {} with no enrollment key.
+        Rights: ReadUser on the user.
+      parameters:
+        - name: userid
+          in: query
+          required: true
+          description: Accelerate user id.
+          schema:
+            type: string
+        - name: select
+          in: query
+          required: false
+          description: Extra data, for example course.teachers.
+          schema:
+            type: string
+        - name: allstatus
+          in: query
+          required: false
+          description: Include ended and inactive enrollments. Default false.
+          schema:
+            type: boolean
+        - name: entityid
+          in: query
+          required: false
+          description: Only enrollments in this course or section.
+          schema:
+            type: string
+        - name: query
+          in: query
+          required: false
+          description: Free form data query on the enrollments.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Enrollments (an empty object when none).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListUserEnrollmentsResponse'
+components:
+  securitySchemes:
+    buzzToken:
+      type: http
+      scheme: bearer
+      description: Session token from login3 (response.user.token), good for about 15 minutes. Minted by the Rewst auth method.
+  schemas:
+    User:
+      type: object
+      properties:
+        id: {type: string}
+        firstname: {type: string}
+        lastname: {type: string}
+        username: {type: string}
+        email: {type: string}
+        domainid: {type: string}
+        reference:
+          type: string
+          description: Classic sets UMOS-Student or UMOS-Parent.
+        guid: {type: string}
+        flags:
+          type: integer
+          description: Entity flags. Classic treats 0 as active and 2 as inactive.
+        creationdate: {type: string}
+        modifieddate: {type: string}
+        firstlogindate: {type: string}
+        lastlogindate: {type: string}
+        lastpasswordchangeddate: {type: string}
+    NewUser:
+      type: object
+      required: [username, firstname, lastname, email, domainid]
+      properties:
+        username:
+          type: string
+          description: Up to 128 characters, no slash. Classic uses first.last in lower case.
+        password:
+          type: string
+          format: password
+          description: Optional. Leave out to create the user with no password sign in.
+        firstname: {type: string}
+        lastname: {type: string}
+        email: {type: string}
+        domainid: {type: string}
+        reference: {type: string}
+        flags:
+          type: string
+          description: Entity flags, Classic sends "0".
+        rights:
+          type: string
+          description: Rights flags, Classic sends "0".
+        roleid:
+          type: string
+          description: Optional role; overrides rights.
+    UserUpdate:
+      type: object
+      required: [userid]
+      properties:
+        userid: {type: string}
+        firstname: {type: string}
+        lastname: {type: string}
+        email: {type: string}
+        username: {type: string}
+        reference: {type: string}
+        flags:
+          type: integer
+          description: 0 active, 2 inactive (as Classic uses them).
+    RightsGrant:
+      type: object
+      required: [actorid, entityid]
+      properties:
+        actorid:
+          type: string
+          description: User receiving the rights.
+        entityid:
+          type: string
+          description: Domain, enrollment or (as Classic uses it) the student's user id.
+        flags:
+          type: string
+          description: Rights flags, bitwise OR. Classic uses "512" for guardian to student.
+        roleid:
+          type: string
+          description: Optional role; its privileges override flags.
+    SimpleResponse:
+      type: object
+      properties:
+        response:
+          type: object
+          properties:
+            code:
+              type: string
+              description: OK on success.
+            message: {type: string}
+            warning: {type: string}
+    BatchResponse:
+      type: object
+      properties:
+        response:
+          type: object
+          properties:
+            code:
+              type: string
+              description: OK means the batch ran, not that every item worked.
+            message: {type: string}
+            responses:
+              type: object
+              properties:
+                response:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      code:
+                        type: string
+                        description: OK when this item worked.
+                      message: {type: string}
+                      user:
+                        type: object
+                        properties:
+                          userid:
+                            type: string
+                            description: New user id (createusers2 only).
+    ListUsersResponse:
+      type: object
+      properties:
+        response:
+          type: object
+          properties:
+            code: {type: string}
+            message: {type: string}
+            users:
+              type: object
+              properties:
+                user:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/User'
+    GetUserResponse:
+      type: object
+      properties:
+        response:
+          type: object
+          properties:
+            code: {type: string}
+            message: {type: string}
+            user:
+              $ref: '#/components/schemas/User'
+    Teacher:
+      type: object
+      properties:
+        userid: {type: string}
+        firstname: {type: string}
+        lastname: {type: string}
+        email: {type: string}
+        enrollmentid: {type: string}
+        roleid: {type: string}
+        privileges: {type: string}
+    ListUserEnrollmentsResponse:
+      type: object
+      properties:
+        response:
+          type: object
+          properties:
+            code: {type: string}
+            message: {type: string}
+            enrollments:
+              type: object
+              properties:
+                enrollment:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      id: {type: string}
+                      userid: {type: string}
+                      entityid: {type: string}
+                      status: {type: string}
+                      startdate: {type: string}
+                      enddate: {type: string}
+                      course:
+                        type: object
+                        properties:
+                          id: {type: string}
+                          title: {type: string}
+                          teachers:
+                            type: object
+                            properties:
+                              teacher:
+                                type: array
+                                items:
+                                  $ref: '#/components/schemas/Teacher'
